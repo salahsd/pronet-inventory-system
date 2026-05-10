@@ -1,0 +1,34 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# Database (Do not upload your live database!)
+database/*.db
+database/*.sqlite
+database/*.sqlite3
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+build/
+dist/
+*.spec
+*.exe
+
+# Exported PDFs and Reports
+exports/
+*.pdf
+
+# IDEs and Editors
+.vscode/
+.idea/
+*.swp
+*.swo
