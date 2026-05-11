@@ -90,3 +90,26 @@ class SupplierService:
         """Get total debt we owe to all suppliers (positive balance = our debt)."""
         result = db.execute_one("SELECT COALESCE(SUM(balance), 0) as total FROM suppliers WHERE balance > 0")
         return result['total'] if result else 0.0
+
+    @staticmethod
+    def add_payment(supplier_id: int, amount: float, user_id: int) -> bool:
+        """
+        Record a debt payment TO a supplier.
+        Updates supplier balance AND creates a treasury expense record atomically.
+        """
+        supplier = SupplierService.get_by_id(supplier_id)
+        if not supplier:
+            return False
+
+        queries = [
+            (
+                "UPDATE suppliers SET balance = balance - ?, updated_at = datetime('now', 'localtime') WHERE id = ?",
+                (amount, supplier_id)
+            ),
+            (
+                """INSERT INTO treasury (transaction_type, amount, description, category, reference_type, reference_id, user_id)
+                   VALUES ('expense', ?, ?, 'debt_payment', 'supplier_payment', ?, ?)""",
+                (amount, f"Debt payment to: {supplier['name']}", supplier_id, user_id)
+            )
+        ]
+        return db.execute_transaction(queries)

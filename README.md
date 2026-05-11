@@ -7,6 +7,20 @@
 
 PRONET is a modern, responsive, and robust desktop application built with Python and CustomTkinter for managing point of sale (POS), inventory, customers, suppliers, and financial treasury. It serves as a Mini-ERP system for small to medium-sized retail businesses and warehouses.
 
+## 📸 Screenshots
+
+| Login | Dashboard | POS |
+|---|---|---|
+| ![Login](screenshot/screenshot_1.png) | ![Dashboard](screenshot/screenshot_2.png) | ![POS](screenshot/screenshot_3.png) |
+
+| Products | Customers | Treasury |
+|---|---|---|
+| ![Products](screenshot/screenshot_4.png) | ![Customers](screenshot/screenshot_5.png) | ![Treasury](screenshot/screenshot_6.png) |
+
+| Settings |
+|---|
+| ![Settings](screenshot/screenshot_7.png) |
+
 ## ✨ Key Features
 
 - **🛡️ Role-Based Access Control (RBAC):** Secure login with varying permissions for Admins, Cashiers, and Storekeepers.
@@ -14,9 +28,28 @@ PRONET is a modern, responsive, and robust desktop application built with Python
 - **📦 Inventory Management:** Real-time stock tracking with low-stock alerts.
 - **💳 Debt Management:** Integrated partial payments and balance tracking for both Customers and Suppliers.
 - **💰 Treasury & Cash Flow:** Tracks all income and expenses automatically, with manual entry support.
-- **📩 End-of-Session Reports:** Automatically emails a comprehensive session report (sales, purchases, cash flow) to admins upon user logout.
+- **🧾 Invoice Detail Tracking:** Each invoice stores individual line items (`invoice_items`) with the unit price at time of sale, ensuring historical accuracy even if product prices change later.
+- **📩 End-of-Session Reports:** Automatically emails a comprehensive session report (sales, purchases, cash flow) to admins upon user logout via SMTP.
+- **💾 Database Backup:** Built-in backup utility to export and restore your SQLite database safely.
+- **⚙️ Dynamic Settings:** Configurable company info, currency, receipt footer, and SMTP credentials from within the app (stored in a `settings` table).
 - **🌍 Multi-language Support:** Arabic, English, and French interfaces.
 - **🌙 Modern UI:** Built with CustomTkinter supporting Dark and Light themes.
+
+## 🗄️ Database Architecture
+
+PRONET uses **SQLite** with the following core tables:
+
+| Table | Description |
+|---|---|
+| `users` | User accounts with bcrypt-hashed passwords and roles (admin/cashier/storekeeper) |
+| `categories` | Product categories for organization |
+| `products` | Product catalog with barcode, purchase/selling prices, and stock levels |
+| `customers` | Customer records with debt balance tracking |
+| `suppliers` | Supplier records with balance tracking |
+| `invoices` | Sale and purchase invoice headers (totals, discounts, payment info) |
+| `invoice_items` | Individual line items per invoice (product, quantity, unit price at sale time) |
+| `treasury` | All financial transactions (income/expense) with reference tracking |
+| `settings` | Key-value store for app configuration (company info, SMTP, currency) |
 
 ## 🚀 Installation
 

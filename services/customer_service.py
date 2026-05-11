@@ -90,3 +90,26 @@ class CustomerService:
         """Get total debt owed by all customers (positive balance = debt to us)."""
         result = db.execute_one("SELECT COALESCE(SUM(balance), 0) as total FROM customers WHERE balance > 0")
         return result['total'] if result else 0.0
+
+    @staticmethod
+    def add_payment(customer_id: int, amount: float, user_id: int) -> bool:
+        """
+        Record a debt payment from a customer.
+        Updates customer balance AND creates a treasury income record atomically.
+        """
+        customer = CustomerService.get_by_id(customer_id)
+        if not customer:
+            return False
+
+        queries = [
+            (
+                "UPDATE customers SET balance = balance - ?, updated_at = datetime('now', 'localtime') WHERE id = ?",
+                (amount, customer_id)
+            ),
+            (
+                """INSERT INTO treasury (transaction_type, amount, description, category, reference_type, reference_id, user_id)
+                   VALUES ('income', ?, ?, 'debt_payment', 'customer_payment', ?, ?)""",
+                (amount, f"Debt payment from: {customer['name']}", customer_id, user_id)
+            )
+        ]
+        return db.execute_transaction(queries)

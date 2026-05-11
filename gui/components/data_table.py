@@ -37,6 +37,7 @@ class DataTable(ctk.CTkFrame):
         self.row_frames = []
         self.on_edit = None
         self.on_delete = None
+        self.on_pay = None
 
         self._create_widgets()
 
@@ -179,6 +180,21 @@ class DataTable(ctk.CTkFrame):
                 )
                 delete_btn.pack(side="left", padx=2)
 
+                # Optional Pay button (only if on_pay is set)
+                if self.on_pay:
+                    pay_btn = ctk.CTkButton(
+                        actions_frame,
+                        text="💰",
+                        width=30,
+                        height=28,
+                        font=ctk.CTkFont(size=13),
+                        fg_color="#28a745",
+                        hover_color="#218838",
+                        corner_radius=6,
+                        command=lambda d=row_data: self._on_pay_click(d)
+                    )
+                    pay_btn.pack(side="left", padx=2)
+
             self.row_frames.append(row_frame)
 
     def _select_row(self, data, frame):
@@ -200,6 +216,11 @@ class DataTable(ctk.CTkFrame):
         """Handle delete button click."""
         if self.on_delete:
             self.on_delete(data)
+
+    def _on_pay_click(self, data):
+        """Handle pay button click."""
+        if self.on_pay:
+            self.on_pay(data)
 
     def get_selected(self) -> dict | None:
         """Get currently selected row data."""

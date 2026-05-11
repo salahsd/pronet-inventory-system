@@ -9,6 +9,7 @@ import customtkinter as ctk
 from config import COLORS, CURRENCY_SYMBOL
 from locales.i18n import t
 from services.supplier_service import SupplierService
+from services.auth_service import AuthService
 from gui.components.data_table import DataTable
 from gui.components.dialogs import show_message, show_confirm
 from utils.validators import format_currency
@@ -191,6 +192,7 @@ class SuppliersScreen(ctk.CTkFrame):
         self.table.pack(fill="both", expand=True, padx=15, pady=(0, 15))
         self.table.on_edit = self._edit_supplier
         self.table.on_delete = self._delete_supplier
+        self.table.on_pay = self._pay_debt
 
     def _on_search(self, event=None):
         query = self.search_entry.get().strip()
@@ -212,6 +214,43 @@ class SuppliersScreen(ctk.CTkFrame):
                 self.refresh()
             else:
                 show_message(self, t("common.error"), "Cannot delete supplier", "error")
+
+    def _pay_debt(self, row_data):
+        """Handle debt payment to a supplier."""
+        balance = row_data.get('balance', 0)
+        if balance <= 0:
+            show_message(self, "Info", f"No outstanding debt to {row_data['name']}.", "info")
+            return
+
+        dialog = ctk.CTkInputDialog(
+            text=f"Current debt: {format_currency(balance, CURRENCY_SYMBOL)}\n\nEnter amount to pay:",
+            title=f"💰 Payment to {row_data['name']}"
+        )
+        amount_str = dialog.get_input()
+        if not amount_str:
+            return
+
+        try:
+            amount = float(amount_str)
+            if amount <= 0:
+                show_message(self, t("common.error"), "Amount must be positive.", "error")
+                return
+            if amount > balance:
+                show_message(self, t("common.error"), f"Amount exceeds debt ({format_currency(balance, CURRENCY_SYMBOL)}).", "error")
+                return
+        except ValueError:
+            show_message(self, t("common.error"), "Invalid amount.", "error")
+            return
+
+        user = AuthService.get_current_user()
+        user_id = user['id'] if user else 1
+
+        success = SupplierService.add_payment(row_data['id'], amount, user_id)
+        if success:
+            show_message(self, t("common.success"), f"Payment of {format_currency(amount, CURRENCY_SYMBOL)} recorded successfully!", "success")
+            self.refresh()
+        else:
+            show_message(self, t("common.error"), "Failed to record payment.", "error")
 
     def _populate_table(self, data):
         for d in data:
