@@ -17,9 +17,9 @@ PRONET is a modern, responsive, and robust desktop application built with Python
 |---|---|---|
 | ![Products](screenshot/screenshot_4.png) | ![Customers](screenshot/screenshot_5.png) | ![Treasury](screenshot/screenshot_6.png) |
 
-| Settings |
-|---|
-| ![Settings](screenshot/screenshot_7.png) |
+| Settings | Email Report Example |
+|---|---|
+| ![Settings](screenshot/screenshot_7.png) | ![Email Report](screenshot/screenshot_8.png) |
 
 ## ✨ Key Features
 
